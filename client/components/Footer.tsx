@@ -1,124 +1,150 @@
-// components/Footer.tsx
-
-
+import { Mail, Phone, MapPin, Facebook, Twitter, Linkedin, Instagram, ArrowRight, Activity } from "lucide-react";
 import { Link } from "react-router-dom";
-import { Mail, Phone, MapPin } from "lucide-react";
 
-interface NavItem {
-  name: string;
-  href: string;
-}
+const Footer = () => {
 
-const quickLinks: NavItem[] = [
-  { name: "Home", href: "/" },
-  { name: "Services", href: "/services" },
-  { name: "About", href: "/about" },
-  { name: "Contact", href: "/contact" },
-];
+  const services = [
+    { name: "Cloud Migration", href: "/services/cloud-migration" },
+    { name: "Customer Support", href: "/services/customer-support" },
+    { name: "Accounting", href: "/services/accounting-bookkeeping" },
+    { name: "Payroll Services", href: "/services/payroll" },
+    { name: "Recruitment", href: "/services/recruitment" },
+    { name: "HR Solutions", href: "/services/hr" },
+  ];
 
-const serviceLinks: NavItem[] = [
-  { name: "Cloud Migration", href: "/services/cloud-migration" },
-  { name: "Customer Support", href: "/services/customer-support" },
-  { name: "Accounting & Bookkeeping", href: "/services/accounting-bookkeeping" },
-  { name: "Payroll", href: "/services/payroll" },
-];
+  const quickLinks = [
+    { name: "Home", href: "/" },
+    { name: "About Us", href: "/about" },
+    { name: "Our Services", href: "/services" },
+    { name: "Contact Us", href: "/contact" },
+    { name: "Portfolio", href: "/portfolio" },
+  ];
 
-export default function Footer(): JSX.Element {
   return (
-    <footer className="bg-white text-gray-800 border-t border-gray-200">
-      <div className="max-w-7xl mx-auto px-6 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-7 gap-12">
-          {/* Brand & Mission */}
-          <div className="md:col-span-3">
-            <div className="flex items-center space-x-4 mb-6">
-              <img
-                src="assets/hado_global_services_logo.jpg"
-                alt="Hado Global Service Logo"
-                className="w-14 h-14 object-contain"
-              />
-              <span className="text-xl sm:text-2xl md:text-3xl font-bold bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 bg-clip-text text-transparent tracking-wide animate-gradient">
-                Hado Global Service
+    <footer className="bg-slate-900 text-white pt-20 pb-10 relative overflow-hidden font-sans">
+      {/* Decorative background elements - Hado Blue-Purple-Pink Theme */}
+      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-[#3B82F6]/10 rounded-full blur-[120px] -mr-64 -mt-64"></div>
+      <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-[#EC4899]/10 rounded-full blur-[100px] -ml-48 -mb-48"></div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
+
+          {/* Brand and Description */}
+          <div className="space-y-6">
+            <Link to="/" className="flex items-center group">
+              <div className="w-12 h-12 bg-gradient-to-br from-[#3B82F6]/10 to-[#EC4899]/10 rounded-xl flex items-center justify-center mr-3 group-hover:rotate-12 transition-transform duration-300 border border-[#3B82F6]/20">
+                {/* Replaced Icon with Activity or relevant Hado icon */}
+                <img src="/assets/hado_global_services_logo.jpg" alt="Hado" className="w-full h-full object-cover rounded-xl opacity-80 group-hover:opacity-100 transition-opacity" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+                <Activity className="text-[#3B82F6] h-7 w-7 absolute" style={{ opacity: 0 }} />
+              </div>
+              <span className="text-2xl font-bold">
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#3B82F6] via-[#A855F7] to-[#EC4899]">Hado Global Services</span>
               </span>
-            </div>
-            <p className="text-gray-600 max-w-md leading-relaxed">
-              We provide consultancy and software development services that blend innovation, cutting-edge technology, and industry expertise to deliver tailored solutions and measurable business growth for our clients.
+            </Link>
+            <p className="text-gray-400 leading-relaxed max-w-xs text-sm">
+              Empowering businesses through cutting-edge IT solutions, strategic consulting, and reliable outsourcing services tailored for growth.
             </p>
+            <div className="flex space-x-4">
+              {[Facebook, Twitter, Linkedin, Instagram].map((Icon, i) => (
+                <a
+                  key={i}
+                  href="#"
+                  className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-gradient-to-r hover:from-[#3B82F6] hover:via-[#A855F7] hover:to-[#EC4899] hover:text-white transition-all duration-300 border border-white/5 hover:border-transparent text-gray-400"
+                >
+                  <Icon size={18} />
+                </a>
+              ))}
+            </div>
           </div>
 
           {/* Quick Links */}
-          <div className="md:col-span-1">
-            <h3 className="text-lg font-semibold mb-6 text-gray-900">
+          <div>
+            <h4 className="text-lg font-bold mb-6 relative inline-block text-white">
               Quick Links
-            </h3>
-            <ul className="space-y-3 text-sm">
-              {quickLinks.map((item) => (
-                <li key={item.name}>
+              <span className="absolute -bottom-2 left-0 w-8 h-1 bg-gradient-to-r from-[#3B82F6] via-[#A855F7] to-[#EC4899] rounded-full"></span>
+            </h4>
+            <ul className="space-y-4">
+              {quickLinks.map((link) => (
+                <li key={link.name}>
                   <Link
-                    to={item.href}
-                    className="inline-flex items-center text-gray-600 hover:text-blue-600 transition-colors duration-200"
+                    to={link.href}
+                    className="text-gray-400 hover:text-[#A855F7] transition-colors duration-200 flex items-center group text-sm font-medium"
                   >
-                    {item.name}
+                    <span className="w-0 group-hover:w-4 transition-all duration-200 overflow-hidden text-[#EC4899] mr-0 group-hover:mr-2">
+                      <ArrowRight size={14} />
+                    </span>
+                    <span>
+                      {link.name}
+                    </span>
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Services Links */}
-          <div className="md:col-span-1">
-            <h3 className="text-lg font-semibold mb-6 text-gray-900">
-              Services
-            </h3>
-            <ul className="space-y-3 text-sm">
-              {serviceLinks.map((item) => (
-                <li key={item.name}>
+          {/* Services */}
+          <div>
+            <h4 className="text-lg font-bold mb-6 relative inline-block text-white">
+              Our Services
+              <span className="absolute -bottom-2 left-0 w-8 h-1 bg-gradient-to-r from-[#3B82F6] via-[#A855F7] to-[#EC4899] rounded-full"></span>
+            </h4>
+            <ul className="space-y-4">
+              {services.map((service) => (
+                <li key={service.name}>
                   <Link
-                    to={item.href}
-                    className="inline-flex items-center text-gray-600 hover:text-blue-600 transition-colors duration-200"
+                    to={service.href}
+                    className="text-gray-400 hover:text-[#A855F7] transition-colors duration-200 flex items-center group text-sm font-medium"
                   >
-                    {item.name}
+                    <span className="w-0 group-hover:w-4 transition-all duration-200 overflow-hidden text-[#EC4899] mr-0 group-hover:mr-2">
+                      <ArrowRight size={14} />
+                    </span>
+                    <span>
+                      {service.name}
+                    </span>
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Contact */}
-          <div className="md:col-span-2">
-            <h3 className="text-lg font-semibold mb-6 text-gray-900">
-              Get in Touch
-            </h3>
-            <div className="space-y-4 text-gray-600">
-              <div className="flex items-center space-x-3">
-                <Mail className="w-5 h-5 text-blue-600" />
-                <span>info@hado.co.in</span>
-              </div>
-              <div className="flex items-center space-x-3">
-                <Phone className="w-5 h-5 text-blue-600" />
-                <span>+1 510 945 9514</span>
-              </div>
-              <div className="flex items-start space-x-3">
-                <MapPin className="w-5 h-5 text-blue-600 mt-1" />
-                <span>
-                  710, Lakeway Drive, Sunnyvale,
-                  <br />
-                  California-94087.
-                </span>
+          {/* Contact Info */}
+          <div className="space-y-8">
+            <div>
+              <h4 className="text-lg font-bold mb-6 relative inline-block text-white">
+                Contact Info
+                <span className="absolute -bottom-2 left-0 w-8 h-1 bg-gradient-to-r from-[#3B82F6] via-[#A855F7] to-[#EC4899] rounded-full"></span>
+              </h4>
+              <div className="space-y-4">
+                <a href="mailto:info@hado.co.in" className="flex items-start space-x-3 text-gray-400 group cursor-pointer hover:text-white transition-colors text-sm">
+                  <Mail size={18} className="text-[#3B82F6] mt-0.5" />
+                  <span>info@hado.co.in</span>
+                </a>
+                <div className="flex items-start space-x-3 text-gray-400 group cursor-pointer hover:text-white transition-colors text-sm">
+                  <Phone size={18} className="text-[#3B82F6] mt-0.5" />
+                  <span>+1 510 945 9514</span>
+                </div>
+                <div className="flex items-start space-x-3 text-gray-400 group cursor-pointer hover:text-white transition-colors text-sm">
+                  <MapPin size={18} className="text-[#3B82F6] mt-0.5" />
+                  <span>710, Lakeway Drive, Sunnyvale,<br />California-94087.</span>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
         {/* Bottom Bar */}
-        <div className="mt-16 pt-8 border-t border-gray-200 flex flex-col md:flex-row justify-between items-center text-center md:text-left">
-          <p className="text-gray-500 text-sm">
-            © {new Date().getFullYear()} Hado Global Services. All Rights Reserved.
-          </p>
-          <p className="text-gray-500 text-sm mt-2 md:mt-0">
-            Designed & Developed by Hado Global Services
-          </p>
+        <div className="border-t border-white/5 pt-10 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-gray-500 font-medium tracking-wide">
+          <p>© {new Date().getFullYear()} Hado Global Services. All rights reserved.</p>
+          <div className="flex space-x-8">
+            <Link to="/privacy" className="hover:text-[#EC4899] transition-colors">Privacy Policy</Link>
+            <Link to="/terms" className="hover:text-[#EC4899] transition-colors">Terms of Service</Link>
+            <Link to="#" className="hover:text-[#EC4899] transition-colors">Sitemap</Link>
+          </div>
         </div>
       </div>
+
     </footer>
   );
-}
+};
+
+export default Footer;
