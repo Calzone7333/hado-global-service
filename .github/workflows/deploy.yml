@@ -1,4 +1,4 @@
-name: Deploy Frontend and Backend
+name: Deploy Hado Global Service (Frontend)
 
 on:
   push:
@@ -6,27 +6,60 @@ on:
       - main
 
 jobs:
-  deploy:
-    runs-on: self-hosted
-    env:
-      DB_USERNAME: ${{ secrets.DB_USERNAME }}
-      DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
-      
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    
     steps:
     - name: Checkout Code
-      uses: actions/checkout@v2
+      uses: actions/checkout@v3
 
-    # --- FRONTEND DEPLOYMENT ---
+    - name: Setup Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '20'
+
     - name: Install Dependencies
       run: |
-        npm install
+        npm install --legacy-peer-deps
 
-    - name: Build Frontend
+    - name: Build Project
       run: |
         npm run build
 
-    - name: Deploy to Nginx
-      run: |
-        sudo rm -rf /var/www/hado.co.in/html/*
-        sudo cp -r dist/* /var/www/hado.co.in/html/
-        sudo chown -R www-data:www-data /var/www/hado.co.in/html
+    - name: Deploy via SSH
+      uses: appleboy/ssh-action@v1.0.3
+      with:
+        host: ${{ secrets.HOST }}
+        username: ${{ secrets.USERNAME }}
+        key: ${{ secrets.SSH_KEY }}
+        script: |
+          mkdir -p /home/ubuntu/hado_temp
+          chmod 777 /home/ubuntu/hado_temp
+
+    - name: Upload Artifacts
+      uses: appleboy/scp-action@v0.1.7
+      with:
+        host: ${{ secrets.HOST }}
+        username: ${{ secrets.USERNAME }}
+        key: ${{ secrets.SSH_KEY }}
+        source: "dist/**"
+        target: "/home/ubuntu/hado_temp"
+
+    - name: Move Files & Reload Nginx
+      uses: appleboy/ssh-action@v1.0.3
+      with:
+        host: ${{ secrets.HOST }}
+        username: ${{ secrets.USERNAME }}
+        key: ${{ secrets.SSH_KEY }}
+        script: |
+          sudo rm -rf /var/www/hado.co.in/html/*
+          sudo mkdir -p /var/www/hado.co.in/html
+          sudo cp -r /home/ubuntu/hado_temp/dist/* /var/www/hado.co.in/html/
+          sudo chown -R www-data:www-data /var/www/hado.co.in/html
+          sudo chmod -R 755 /var/www/hado.co.in/html
+          
+          # Clean up temp
+          rm -rf /home/ubuntu/hado_temp
+          
+          # Reload Nginx
+          sudo systemctl reload nginx
