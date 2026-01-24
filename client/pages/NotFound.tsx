@@ -18,7 +18,6 @@ export default function NotFound() {
     { name: "Home", href: "/", description: "Go back to our homepage" },
     { name: "About", href: "/about", description: "Learn more about us" },
     { name: "Services", href: "/services", description: "Explore our offerings" },
-    // { name: "Portfolio", href: "/portfolio", description: "View our work" },
     { name: "Contact", href: "/contact", description: "Get in touch" }
   ];
 
@@ -50,7 +49,7 @@ export default function NotFound() {
             Page Not Found
           </h1>
           <p className="text-xl text-gray-700 max-w-2xl mx-auto mb-8">
-            Sorry, we couldn't find the page you're looking for. 
+            Sorry, we couldn't find the page you're looking for.
             The page might have been moved, deleted, or doesn't exist.
           </p>
         </motion.div>
@@ -97,7 +96,7 @@ export default function NotFound() {
               Maybe you're looking for one of these?
             </h2>
           </div>
-          
+
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
             {helpfulLinks.map((link, index) => (
               <motion.div
