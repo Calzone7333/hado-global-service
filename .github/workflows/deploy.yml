@@ -61,5 +61,5 @@ jobs:
           # Clean up temp
           rm -rf /home/ubuntu/hado_temp
           
-          # Reload Nginx
-          sudo systemctl reload nginx
+          # Reload Apache (since Nginx is not installed)
+          sudo systemctl reload apache2
