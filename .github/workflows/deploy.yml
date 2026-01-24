@@ -26,7 +26,7 @@ jobs:
       run: |
         npm run build
 
-    - name: Deploy via SSH
+    - name: Prepare Clean Directory
       uses: appleboy/ssh-action@v1.0.3
       with:
         host: ${{ secrets.HOST }}
@@ -34,7 +34,7 @@ jobs:
         key: ${{ secrets.SSH_KEY }}
         script: |
           mkdir -p /home/ubuntu/hado_temp
-          chmod 777 /home/ubuntu/hado_temp
+          rm -rf /home/ubuntu/hado_temp/*
 
     - name: Upload Artifacts
       uses: appleboy/scp-action@v0.1.7
@@ -42,24 +42,32 @@ jobs:
         host: ${{ secrets.HOST }}
         username: ${{ secrets.USERNAME }}
         key: ${{ secrets.SSH_KEY }}
-        source: "dist/**"
+        # We upload the contents of dist/spa
+        source: "dist/spa/**"
         target: "/home/ubuntu/hado_temp"
+        strip_components: 2
 
-    - name: Move Files & Reload Nginx
+    - name: Move Files & Reload Apache
       uses: appleboy/ssh-action@v1.0.3
       with:
         host: ${{ secrets.HOST }}
         username: ${{ secrets.USERNAME }}
         key: ${{ secrets.SSH_KEY }}
         script: |
-          sudo rm -rf /var/www/hado.co.in/html/*
-          sudo mkdir -p /var/www/hado.co.in/html
-          sudo cp -r /home/ubuntu/hado_temp/dist/* /var/www/hado.co.in/html/
-          sudo chown -R www-data:www-data /var/www/hado.co.in/html
-          sudo chmod -R 755 /var/www/hado.co.in/html
+          # Backup current files if any
+          sudo mkdir -p /var/www/hado.co.in_backup
+          sudo cp -r /var/www/hado.co.in/* /var/www/hado.co.in_backup/ 2>/dev/null || true
+          
+          # Clean and deploy to DocumentRoot
+          sudo rm -rf /var/www/hado.co.in/*
+          sudo cp -r /home/ubuntu/hado_temp/* /var/www/hado.co.in/
+          
+          # Set permissions
+          sudo chown -R www-data:www-data /var/www/hado.co.in
+          sudo chmod -R 755 /var/www/hado.co.in
           
           # Clean up temp
           rm -rf /home/ubuntu/hado_temp
           
-          # Reload Apache (since Nginx is not installed)
+          # Reload Apache
           sudo systemctl reload apache2
