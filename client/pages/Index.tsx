@@ -85,7 +85,7 @@ const Home: React.FC = () => {
             </div>
 
             <h1 className="text-3xl sm:text-5xl lg:text-6xl font-heading font-semibold leading-[1.1] mb-6 tracking-tight">
-              Strategic Solutions for <br className="hidden sm:block" /> Your <span className="text-white">Global Success</span>
+              Strategi Solutions for <br className="hidden sm:block" /> Your <span className="text-white">Global Success</span>
             </h1>
 
             <p className="text-base sm:text-xl text-slate-300 mb-8 lg:mb-10 leading-relaxed max-w-xl font-medium opacity-90">

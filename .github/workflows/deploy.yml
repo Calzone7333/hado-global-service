@@ -1,4 +1,4 @@
-name: Deploy Hado Global Service (Frontend)
+name: Deploy Frontend (Hado Global Service)
 
 on:
   push:
@@ -6,68 +6,43 @@ on:
       - main
 
 jobs:
-  build-and-deploy:
+  deploy:
     runs-on: ubuntu-latest
-    
+
     steps:
-    - name: Checkout Code
-      uses: actions/checkout@v3
+      - name: Checkout repo
+        uses: actions/checkout@v3
 
-    - name: Setup Node.js
-      uses: actions/setup-node@v3
-      with:
-        node-version: '20'
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 20
 
-    - name: Install Dependencies
-      run: |
-        npm install --legacy-peer-deps
+      - name: Setup SSH
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
 
-    - name: Build Project
-      run: |
-        npm run build
+      - name: Build Frontend
+        run: |
+          npm install --legacy-peer-deps
+          npm run build
 
-    - name: Prepare Clean Directory
-      uses: appleboy/ssh-action@v1.0.3
-      with:
-        host: ${{ secrets.HOST }}
-        username: ${{ secrets.USERNAME }}
-        key: ${{ secrets.SSH_KEY }}
-        script: |
-          mkdir -p /home/ubuntu/hado_temp
-          rm -rf /home/ubuntu/hado_temp/*
-
-    - name: Upload Artifacts
-      uses: appleboy/scp-action@v0.1.7
-      with:
-        host: ${{ secrets.HOST }}
-        username: ${{ secrets.USERNAME }}
-        key: ${{ secrets.SSH_KEY }}
-        # We upload the contents of dist/spa
-        source: "dist/spa/**"
-        target: "/home/ubuntu/hado_temp"
-        strip_components: 2
-
-    - name: Move Files & Reload Apache
-      uses: appleboy/ssh-action@v1.0.3
-      with:
-        host: ${{ secrets.HOST }}
-        username: ${{ secrets.USERNAME }}
-        key: ${{ secrets.SSH_KEY }}
-        script: |
-          # Backup current files if any
-          sudo mkdir -p /var/www/hado.co.in_backup
-          sudo cp -r /var/www/hado.co.in/* /var/www/hado.co.in_backup/ 2>/dev/null || true
+      - name: Deploy Frontend
+        run: |
+          # Create app directory if it doesn't exist
+          ssh -p 19919 -o StrictHostKeyChecking=no prakash@103.181.108.248 "mkdir -p /home/prakash/apps/hado-global-service/dist"
           
-          # Clean and deploy to DocumentRoot
-          sudo rm -rf /var/www/hado.co.in/*
-          sudo cp -r /home/ubuntu/hado_temp/* /var/www/hado.co.in/
-          
-          # Set permissions
-          sudo chown -R www-data:www-data /var/www/hado.co.in
-          sudo chmod -R 755 /var/www/hado.co.in
-          
-          # Clean up temp
-          rm -rf /home/ubuntu/hado_temp
-          
-          # Reload Apache
-          sudo systemctl reload apache2
+          # Sync dist/spa folder to server
+          rsync -avz --delete -e "ssh -p 19919 -o StrictHostKeyChecking=no" \
+          dist/spa/ \
+          prakash@103.181.108.248:/home/prakash/apps/hado-global-service/dist/
+
+      - name: Copy Frontend
+        run: |
+          # Remove old files and copy new ones to Apache directory
+          ssh -p 19919 -o StrictHostKeyChecking=no prakash@103.181.108.248 "rm -rf /var/www/hado-global-service/* && cp -r /home/prakash/apps/hado-global-service/dist/* /var/www/hado-global-service/"
+
+      - name: Reload Apache
+        run: |
+          ssh -p 19919 -o StrictHostKeyChecking=no prakash@103.181.108.248 "sudo systemctl reload apache2"
