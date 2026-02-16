@@ -30,19 +30,14 @@ jobs:
 
       - name: Deploy Frontend
         run: |
-          # Create app directory if it doesn't exist
+          # 1️⃣ Sync dist/spa folder to server (Like Kanakkaalar)
           ssh -p 19919 -o StrictHostKeyChecking=no prakash@103.181.108.248 "mkdir -p /home/prakash/apps/hado-global-service/dist"
           
-          # Sync dist/spa folder to server
           rsync -avz --delete -e "ssh -p 19919 -o StrictHostKeyChecking=no" \
           dist/spa/ \
           prakash@103.181.108.248:/home/prakash/apps/hado-global-service/dist/
 
       - name: Copy Frontend
         run: |
-          # Remove old files and copy new ones to Apache directory
-          ssh -p 19919 -o StrictHostKeyChecking=no prakash@103.181.108.248 "rm -rf /var/www/hado-global-service/* && cp -r /home/prakash/apps/hado-global-service/dist/* /var/www/hado-global-service/"
-
-      - name: Reload Apache
-        run: |
-          ssh -p 19919 -o StrictHostKeyChecking=no prakash@103.181.108.248 "sudo systemctl reload apache2"
+          # 2️⃣ Copy to web directory (Strictly matching Kanakkaalar pattern)
+          ssh -p 19919 -o StrictHostKeyChecking=no prakash@103.181.108.248 "cp -r /home/prakash/apps/hado-global-service/dist/* /var/www/hado-global-service/"
